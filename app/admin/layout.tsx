@@ -155,6 +155,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: 'Payments', href: '/admin/payments', icon: 'M3 7h18v10H3zM3 11h18' },
     { label: 'Website Leads', href: '/admin/leads', icon: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5' },
     { label: 'VR Walkthrough', href: '/admin/vr-walkthrough', icon: 'M3 9a2 2 0 012-2h14a2 2 0 012 2v6a2 2 0 01-2 2h-4l-1.5-2.5a1.7 1.7 0 00-3 0L9 17H5a2 2 0 01-2-2zM8 12h.01M16 12h.01' },
+    { label: 'Offer Letters', href: '/admin/offer-letters', icon: 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M8 13h8M8 17h5' },
     { label: 'Plans', href: '/admin/packages', icon: 'M20 12l-8 8-9-9V3h8l9 9zM7.5 7.5h.01' },
     ...(isSuper
       ? [

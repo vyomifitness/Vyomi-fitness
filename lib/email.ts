@@ -390,3 +390,76 @@ export async function sendMembershipReceiptEmail(
     };
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Offer of Employment letters                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Offer letters go out from Sir's own Gmail (OFFER_GMAIL_USER / OFFER_GMAIL_APP_PASS),
+ * not the club's receipts account, and Sir is BCC'd on every one.
+ * Unlike receipts there is no simulated "dev" success: without the env vars the
+ * send fails, so the offer is saved as Failed and can be resent later.
+ */
+export async function sendOfferLetterEmail(params: {
+  toEmail: string;
+  candidateName: string;
+  designation: string;
+  offerRef: string;
+  dateOfJoining: string;
+  signatoryName: string;
+  pdf: Buffer;
+  fileName: string;
+}): Promise<EmailSendResult> {
+  const user = (process.env.OFFER_GMAIL_USER || '').trim();
+  const pass = (process.env.OFFER_GMAIL_APP_PASS || '').replace(/\s+/g, '');
+  if (!user || !pass) {
+    return {
+      sent: false,
+      provider: 'GMAIL_SMTP',
+      error: 'Offer email is not set up: add OFFER_GMAIL_USER and OFFER_GMAIL_APP_PASS.',
+    };
+  }
+
+  const esc = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Offer of Employment</title></head>
+<body style="margin:0;padding:0;background:#F4F6FB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#1B2233;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6FB;padding:28px 14px;"><tr><td align="center">
+    <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #DDE2EB;">
+      <tr><td style="background:#0A1840;border-bottom:4px solid #C9A03E;padding:18px 26px;color:#ffffff;font-size:15px;font-weight:700;letter-spacing:2px;">VYOMI FITNESS CLUB</td></tr>
+      <tr><td style="padding:26px;font-size:14px;line-height:1.6;">
+        <p style="margin:0 0 14px;">Dear ${esc(params.candidateName)},</p>
+        <p style="margin:0 0 14px;">We are pleased to offer you the position of <b>${esc(params.designation)}</b> at Vyomi Fitness Club${params.dateOfJoining ? `, joining on <b>${esc(params.dateOfJoining)}</b>` : ''}.</p>
+        <p style="margin:0 0 14px;">Your offer letter (Ref. ${esc(params.offerRef)}) is attached as a PDF. Please sign the employee acceptance section and return a copy to confirm.</p>
+        <p style="margin:0;">Warm regards,<br><b>${esc(params.signatoryName)}</b><br>Vyomi Fitness Club</p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`;
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: { user, pass },
+    });
+    const info = await transporter.sendMail({
+      from: `"Vyomi Fitness Club" <${user}>`,
+      to: params.toEmail,
+      bcc: user,
+      replyTo: user,
+      subject: `Offer of Employment · ${params.designation} · Vyomi Fitness Club`,
+      html,
+      text: `Dear ${params.candidateName},\n\nWe are pleased to offer you the position of ${params.designation} at Vyomi Fitness Club. Your offer letter (Ref. ${params.offerRef}) is attached. Please sign the acceptance section and return a copy.\n\nWarm regards,\n${params.signatoryName}\nVyomi Fitness Club`,
+      attachments: [{ filename: params.fileName, content: params.pdf, contentType: 'application/pdf' }],
+    });
+    console.log(`[EMAIL:Offer] Sent ${params.offerRef} to ${params.toEmail} (ID: ${info.messageId})`);
+    return { sent: true, provider: 'GMAIL_SMTP', messageId: info.messageId };
+  } catch (err: any) {
+    console.error(`[EMAIL:Offer Error] ${params.offerRef} to ${params.toEmail}:`, err);
+    return { sent: false, provider: 'GMAIL_SMTP', error: err?.message || 'Could not send the offer email.' };
+  }
+}
