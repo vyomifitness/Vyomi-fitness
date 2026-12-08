@@ -77,7 +77,7 @@ export async function GET(req: Request) {
 function toCsv(items: VrLead[]): string {
   const head = [
     'Submitted', 'Name', 'Mobile', 'Email', 'Age group', 'Gender', 'Preferred date', 'Preferred time',
-    'Interested plan', 'Heard from', 'Message', 'Status', 'Staff notes',
+    'Heard from', 'Message', 'Status', 'Staff notes',
   ];
   // Prefix formula-like values so spreadsheets never execute them
   const esc = (v: unknown) => {
@@ -89,7 +89,7 @@ function toCsv(items: VrLead[]): string {
     [
       new Date(l.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
       l.fullName, l.phone, l.email, l.ageGroup, l.gender, l.preferredDate, l.preferredTime,
-      l.interestedPlan, l.heardFrom, l.message, l.status, l.staffNotes,
+      l.heardFrom, l.message, l.status, l.staffNotes,
     ].map(esc).join(',')
   );
   return '﻿' + [head.map(esc).join(','), ...rows].join('\r\n');

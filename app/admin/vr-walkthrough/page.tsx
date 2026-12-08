@@ -14,7 +14,6 @@ interface VrLead {
   gender: string | null;
   preferredDate: string | null;
   preferredTime: string | null;
-  interestedPlan: string | null;
   heardFrom: string | null;
   message: string | null;
   status: VrStatus;
@@ -315,7 +314,6 @@ This cannot be undone. The same number will then be able to register again.`
                       <span className="block font-medium text-[#0F172A] truncate">{l.fullName}</span>
                       <span className="block text-xs text-[#64748B] truncate">
                         +91 {l.phone}
-                        {l.interestedPlan ? ` · ${l.interestedPlan}` : ''}
                         {l.preferredDate ? ` · wants ${formatDate(l.preferredDate)}` : ''}
                       </span>
                     </span>
@@ -333,7 +331,6 @@ This cannot be undone. The same number will then be able to register again.`
                         <Detail label="Gender" value={l.gender} />
                         <Detail label="Preferred date" value={l.preferredDate ? formatDate(l.preferredDate) : null} />
                         <Detail label="Preferred time" value={l.preferredTime} />
-                        <Detail label="Interested plan" value={l.interestedPlan} />
                         <Detail label="Heard from" value={l.heardFrom} />
                       </dl>
                       {l.message && (

@@ -202,16 +202,6 @@
       </div>
 
       <div class="field">
-        <span class="label">Which membership interests you? <span class="opt">· optional</span></span>
-        <div class="chips" role="radiogroup" aria-label="Membership interest">
-          <label class="chip"><input type="radio" name="interestedPlan" value="Regular" /><span>Regular</span></label>
-          <label class="chip"><input type="radio" name="interestedPlan" value="VIP" /><span>VIP</span></label>
-          <label class="chip"><input type="radio" name="interestedPlan" value="VVIP" /><span>VVIP</span></label>
-          <label class="chip"><input type="radio" name="interestedPlan" value="Not sure yet" /><span>Not sure yet</span></label>
-        </div>
-      </div>
-
-      <div class="field">
         <label for="heardFrom">How did you hear about us? <span class="opt">· optional</span></label>
         <select id="heardFrom" name="heardFrom">
           <option value="">Select</option>
@@ -312,7 +302,6 @@
           gender: fd.get('gender') || '',
           preferredDate: fd.get('preferredDate') || '',
           preferredTime: fd.get('preferredTime') || '',
-          interestedPlan: fd.get('interestedPlan') || '',
           heardFrom: fd.get('heardFrom') || '',
           message: String(fd.get('message') || '').trim(),
           website: fd.get('website') || '',

@@ -14,7 +14,6 @@ export function vrFormUrl(): string {
 export const VR_AGE_GROUPS = ['Under 18', '18–25', '26–35', '36–45', '46–60', '60+'] as const;
 export const VR_GENDERS = ['Male', 'Female', 'Prefer not to say'] as const;
 export const VR_TIMES = ['Morning (6–11 AM)', 'Afternoon (11 AM–4 PM)', 'Evening (4–9 PM)'] as const;
-export const VR_PLANS = ['Regular', 'VIP', 'VVIP', 'Not sure yet'] as const;
 export const VR_SOURCES = ['Instagram', 'Friend / family', 'Walked past the club', 'Google', 'Event / stall', 'Other'] as const;
 
 export const DUPLICATE_VR_PHONE_MESSAGE =
@@ -32,7 +31,6 @@ export interface VrLead {
   gender: string | null;
   preferredDate: string | null;
   preferredTime: string | null;
-  interestedPlan: string | null;
   heardFrom: string | null;
   message: string | null;
   status: VrStatus;
@@ -52,7 +50,6 @@ export function mapVrLead(row: any): VrLead {
     gender: row.gender ?? null,
     preferredDate: row.preferred_date ?? null,
     preferredTime: row.preferred_time ?? null,
-    interestedPlan: row.interested_plan ?? null,
     heardFrom: row.heard_from ?? null,
     message: row.message ?? null,
     status: (VR_STATUSES as readonly string[]).includes(row.status) ? row.status : 'NEW',
@@ -125,7 +122,6 @@ export function validateVrSubmission(body: Record<string, unknown>): VrValidatio
       gender: pick(body.gender, VR_GENDERS),
       preferred_date: preferredDate,
       preferred_time: pick(body.preferredTime, VR_TIMES),
-      interested_plan: pick(body.interestedPlan, VR_PLANS),
       heard_from: pick(body.heardFrom, VR_SOURCES),
       message: clean(body.message, 500) || null,
       consent: true,
