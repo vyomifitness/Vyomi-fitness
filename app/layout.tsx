@@ -5,6 +5,7 @@ import StatusMark from '@/components/StatusMark';
 import FilmGrain from '@/components/FilmGrain';
 import RouteRipple from '@/components/RouteRipple';
 import SmoothScroll from '@/components/SmoothScroll';
+import LeadPopup from '@/components/LeadPopup';
 import { site, addressLine } from '@/config/site';
 
 export const metadata: Metadata = {
@@ -250,6 +251,7 @@ export default function RootLayout({
         <StatusMark />
         <SmoothScroll>{children}</SmoothScroll>
         <RouteRipple />
+        <LeadPopup />
         <FilmGrain />
         <LocalBusinessSchema />
       </body>

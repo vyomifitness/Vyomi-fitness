@@ -13,11 +13,14 @@ export default function Modal({
   onClose,
   title,
   children,
+  centered = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** Centre the panel on small screens too (default: bottom sheet on mobile). */
+  centered?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
@@ -76,7 +79,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center"
+      className={`fixed inset-0 z-[80] flex justify-center sm:items-center ${centered ? 'items-center px-4' : 'items-end'}`}
       role="presentation"
     >
       <div
@@ -90,6 +93,7 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-lenis-prevent
         className="relative max-h-[92svh] w-full overflow-y-auto border border-hairline-2 bg-charcoal p-6 sm:max-w-lg sm:p-8"
         style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }}
       >

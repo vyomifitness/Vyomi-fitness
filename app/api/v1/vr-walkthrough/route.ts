@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { DUPLICATE_VR_PHONE_MESSAGE, validateVrSubmission } from '@/lib/vrLeads';
+import { sendEnquiryAlert } from '@/lib/staffAlert';
 
 /**
  * Public endpoint for the VR walkthrough interest form (opened from the QR code).
@@ -83,6 +84,26 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
+
+  // WhatsApp the team after the response is sent, so the visitor never waits on it.
+  const r = result.row as Record<string, string | null>;
+  after(() =>
+    sendEnquiryAlert({
+      form: 'VR Walkthrough form',
+      name: r.full_name || '',
+      phone: r.phone || '',
+      date: r.preferred_date,
+      slot: r.preferred_time,
+      extra: [
+        ['Interested plan', r.interested_plan],
+        ['Age group', r.age_group],
+        ['Gender', r.gender],
+        ['Email', r.email],
+        ['Heard from', r.heard_from],
+        ['Message', r.message],
+      ],
+    })
+  );
 
   return NextResponse.json({ ok: true });
 }
