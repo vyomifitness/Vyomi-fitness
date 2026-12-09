@@ -1,3 +1,4 @@
+import { DEFAULT_MERCHANT_UPI_VPA } from '@/lib/qr';
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
 import { logActivity } from '@/lib/activity';
@@ -304,7 +305,7 @@ export async function POST(req: Request) {
           amount_inr: amountInr,
           status: payStatus,
           utr_number: utr || null,
-          upi_handle: isCash ? null : '9666636563@axisbank',
+          upi_handle: isCash ? null : DEFAULT_MERCHANT_UPI_VPA,
           notes: isCash ? 'Payment pending cash collection at reception' : 'Direct UPI QR settlement',
           paid_at: isCash ? null : new Date().toISOString(),
         });

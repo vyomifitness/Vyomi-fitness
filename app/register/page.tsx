@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { SUPPLIED } from '@/config/assets';
-import { generateUpiString, generateQrDataUrl } from '@/lib/qr';
+import { generateUpiString, MERCHANT_QR_IMAGE, DEFAULT_MERCHANT_UPI_VPA, DEFAULT_MERCHANT_NAME } from '@/lib/qr';
 import { generatePdfReceipt, receiptNumberFor } from '@/lib/pdfReceipt';
 import { useBackGuard } from '@/lib/useBackGuard';
 import dynamic from 'next/dynamic';
@@ -272,7 +272,6 @@ function RegisterContent() {
 
   // Payment Options (Strictly 2 options: Dynamic UPI QR or Offline Cash)
   const [paymentOption, setPaymentOption] = useState<'UPI' | 'CASH'>('UPI');
-  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [upiIntentUri, setUpiIntentUri] = useState<string>('');
   const [utrNumber, setUtrNumber] = useState('');
   const [submittingPayment, setSubmittingPayment] = useState(false);
@@ -373,18 +372,17 @@ function RegisterContent() {
     return () => clearInterval(interval);
   }, [otpTimer]);
 
-  // Generate dynamic QR code whenever selected package or step changes
+  // Tap-to-pay link for phones (the QR itself is the bank's fixed Bharat QR)
   useEffect(() => {
     if (currentStep === 3 && paymentOption === 'UPI' && selectedPackage) {
       const amountInr = chargePaise / 100;
       const upiUri = generateUpiString({
-        vpa: '9666636563@axisbank',
-        payeeName: 'VALLABHANENI',
+        vpa: DEFAULT_MERCHANT_UPI_VPA,
+        payeeName: DEFAULT_MERCHANT_NAME,
         amountInr,
         transactionNote: `Vyomi ${selectedPackage.name}`,
       });
       setUpiIntentUri(upiUri);
-      generateQrDataUrl(upiUri).then(setQrDataUrl);
     }
   }, [currentStep, paymentOption, selectedPackage, chargePaise]);
 
@@ -1379,29 +1377,23 @@ function RegisterContent() {
               <div className="p-3.5 sm:p-4 bg-[#F8FAFC] border border-solid border-[#CBD5E1] rounded-xl space-y-3">
                 <div className="text-center">
                   <span className="text-[11px] font-semibold text-[#1E3A8A] uppercase tracking-wider block">
-                    Official Merchant Dynamic QR Code
+                    Official HDFC Merchant QR Code
                   </span>
                   <p className="text-[11px] font-bold text-[#475569]">
-                    Payee: <strong className="text-[#0F172A]">VALLABHANENI</strong> (9666636563@axisbank)
+                    Payee: <strong className="text-[#0F172A]">{DEFAULT_MERCHANT_NAME}</strong> ({DEFAULT_MERCHANT_UPI_VPA})
                   </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 py-1">
-                  {/* Dynamic QR Display */}
+                  {/* HDFC SmartHub Vyapar Bharat QR (UPI + cards) */}
                   <div className="p-3 bg-white border border-solid border-[#CBD5E1] rounded-xl shadow-sm text-center flex-shrink-0">
-                    {qrDataUrl ? (
-                      <img
-                        src={qrDataUrl}
-                        alt="Vyomi UPI QR Code"
-                        className="w-40 h-40 sm:w-44 sm:h-44 mx-auto rounded-lg"
-                      />
-                    ) : (
-                      <div className="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center text-xs text-[#64748B] font-semibold">
-                        Generating Dynamic QR...
-                      </div>
-                    )}
+                    <img
+                      src={MERCHANT_QR_IMAGE}
+                      alt="Vyomi payment QR code"
+                      className="w-40 h-40 sm:w-44 sm:h-44 mx-auto rounded-lg"
+                    />
                     <span className="text-[11px] font-semibold text-[#0F172A] block mt-1.5 bg-[#F5F8FF] py-0.5 px-2 rounded border border-[#C7D4F5]">
-                      Amount Locked: {formatINR(chargePaise)}
+                      Amount to pay: {formatINR(chargePaise)}
                     </span>
                   </div>
 
@@ -1412,7 +1404,7 @@ function RegisterContent() {
                       <p className="text-[11px]">1. Open PhonePe, Google Pay, or Paytm.</p>
                       <p className="text-[11px]">2. Scan this QR code.</p>
                       <p className="text-[#1E3A8A] font-bold text-[11px]">
-                        3. The amount of {formatINR(chargePaise)} locks automatically in your UPI app.
+                        3. Enter exactly {formatINR(chargePaise)} and pay.
                       </p>
                       <p className="text-[11px]">4. Complete payment and enter the 12-digit UTR reference below.</p>
                     </div>

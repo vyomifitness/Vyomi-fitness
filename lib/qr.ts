@@ -1,7 +1,11 @@
 import QRCode from 'qrcode';
 
-export const DEFAULT_MERCHANT_UPI_VPA = process.env.NEXT_PUBLIC_MERCHANT_UPI_VPA || '9666636563@axisbank';
-export const DEFAULT_MERCHANT_NAME = process.env.NEXT_PUBLIC_MERCHANT_NAME || 'VALLABHANENI';
+// HDFC SmartHub Vyapar merchant (Bharat QR, accepts UPI and cards). Terminal 82449787.
+export const DEFAULT_MERCHANT_UPI_VPA =
+  process.env.NEXT_PUBLIC_MERCHANT_UPI_VPA || 'vallabhanenivyora.82449787@hdfcbank';
+export const DEFAULT_MERCHANT_NAME = process.env.NEXT_PUBLIC_MERCHANT_NAME || 'VALLABHANENI VYORA';
+/** The bank's fixed QR, cropped to the code only (same data as the printed SmartHub QR). */
+export const MERCHANT_QR_IMAGE = '/img/vyomi-payment-qr.png';
 
 /**
  * Generates an NPCI-compliant UPI payment intent string.
