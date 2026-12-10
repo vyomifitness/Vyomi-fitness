@@ -9,7 +9,7 @@
  *   {{1}} form  {{2}} name  {{3}} phone  {{4}} date  {{5}} slot  {{6}} details  {{7}} submitted at
  */
 
-const DEFAULT_ALERT_NUMBERS = '919121726977';
+const DEFAULT_ALERT_NUMBERS = '919948170333';
 const DEFAULT_API_VERSION = 'v24.0';
 
 export interface EnquiryAlert {
