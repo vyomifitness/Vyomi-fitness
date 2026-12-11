@@ -9,13 +9,8 @@ interface VrLead {
   id: string;
   fullName: string;
   phone: string;
-  email: string | null;
-  ageGroup: string | null;
-  gender: string | null;
   preferredDate: string | null;
   preferredTime: string | null;
-  heardFrom: string | null;
-  message: string | null;
   status: VrStatus;
   staffNotes: string | null;
   createdAt: string;
@@ -279,7 +274,7 @@ This cannot be undone. The same number will then be able to register again.`
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name, phone or email"
+          placeholder="Search name or mobile"
           className="h-10 w-full sm:w-72 rounded-xl bg-white ring-1 ring-[#E3E8F2] px-3.5 text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/30"
         />
       </div>
@@ -314,7 +309,8 @@ This cannot be undone. The same number will then be able to register again.`
                       <span className="block font-medium text-[#0F172A] truncate">{l.fullName}</span>
                       <span className="block text-xs text-[#64748B] truncate">
                         +91 {l.phone}
-                        {l.preferredDate ? ` · wants ${formatDate(l.preferredDate)}` : ''}
+                        {l.preferredDate ? ` · ${formatDate(l.preferredDate)}` : ''}
+                        {l.preferredTime ? ` (${l.preferredTime})` : ''}
                       </span>
                     </span>
                     <span className="hidden sm:block text-xs text-[#64748B] whitespace-nowrap">{submittedAt(l.createdAt)}</span>
@@ -323,21 +319,12 @@ This cannot be undone. The same number will then be able to register again.`
 
                   {open && (
                     <div className="px-4 sm:px-5 pb-5 pt-1 bg-[#FBFCFE] border-t border-[#EEF1F6]">
-                      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 py-3">
+                      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 py-3">
                         <Detail label="Submitted" value={submittedAt(l.createdAt)} />
                         <Detail label="Mobile" value={`+91 ${l.phone}`} />
-                        <Detail label="Email" value={l.email} />
-                        <Detail label="Age group" value={l.ageGroup} />
-                        <Detail label="Gender" value={l.gender} />
-                        <Detail label="Preferred date" value={l.preferredDate ? formatDate(l.preferredDate) : null} />
-                        <Detail label="Preferred time" value={l.preferredTime} />
-                        <Detail label="Heard from" value={l.heardFrom} />
+                        <Detail label="Date" value={l.preferredDate ? formatDate(l.preferredDate) : null} />
+                        <Detail label="Time slot" value={l.preferredTime} />
                       </dl>
-                      {l.message && (
-                        <p className="text-sm text-[#334155] bg-white ring-1 ring-[#E3E8F2] rounded-xl px-3 py-2 mb-3 break-words">
-                          “{l.message}”
-                        </p>
-                      )}
 
                       <div className="flex flex-wrap gap-2 mb-3">
                         <a

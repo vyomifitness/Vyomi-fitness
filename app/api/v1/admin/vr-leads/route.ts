@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     .order('created_at', { ascending: false });
 
   if ((VR_STATUSES as readonly string[]).includes(status)) query = query.eq('status', status);
-  if (q) query = query.or(`full_name.ilike.%${q}%,phone.ilike.%${q}%,email.ilike.%${q}%`);
+  if (q) query = query.or(`full_name.ilike.%${q}%,phone.ilike.%${q}%`);
   query = isCsv ? query.limit(5000) : query.range((page - 1) * pageSize, page * pageSize - 1);
 
   const { data, error, count } = await query;
@@ -75,10 +75,7 @@ export async function GET(req: Request) {
 }
 
 function toCsv(items: VrLead[]): string {
-  const head = [
-    'Submitted', 'Name', 'Mobile', 'Email', 'Age group', 'Gender', 'Preferred date', 'Preferred time',
-    'Heard from', 'Message', 'Status', 'Staff notes',
-  ];
+  const head = ['Submitted', 'Name', 'Mobile', 'Date', 'Time slot', 'Status', 'Staff notes'];
   // Prefix formula-like values so spreadsheets never execute them
   const esc = (v: unknown) => {
     let s = String(v ?? '');
@@ -88,8 +85,12 @@ function toCsv(items: VrLead[]): string {
   const rows = items.map((l) =>
     [
       new Date(l.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-      l.fullName, l.phone, l.email, l.ageGroup, l.gender, l.preferredDate, l.preferredTime,
-      l.heardFrom, l.message, l.status, l.staffNotes,
+      l.fullName,
+      l.phone,
+      l.preferredDate,
+      l.preferredTime,
+      l.status,
+      l.staffNotes,
     ].map(esc).join(',')
   );
   return '﻿' + [head.map(esc).join(','), ...rows].join('\r\n');

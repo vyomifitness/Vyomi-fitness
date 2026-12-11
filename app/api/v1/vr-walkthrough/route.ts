@@ -94,14 +94,6 @@ export async function POST(req: Request) {
       phone: r.phone || '',
       date: r.preferred_date,
       slot: r.preferred_time,
-      extra: [
-        ['Interested plan', r.interested_plan],
-        ['Age group', r.age_group],
-        ['Gender', r.gender],
-        ['Email', r.email],
-        ['Heard from', r.heard_from],
-        ['Message', r.message],
-      ],
     })
   );
 

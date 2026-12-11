@@ -1,20 +1,14 @@
--- VR walkthrough interest form (QR code → public form → admin dashboard)
--- Run once in Supabase → SQL Editor.
+-- VR 360° walkthrough booking form (QR code → public form → admin dashboard)
+-- Fields: Name, Mobile Number, Date, Time Slot ('10:00 AM – 1:00 PM' | '2:00 PM – 6:00 PM')
 
 CREATE TABLE IF NOT EXISTS public.vr_walkthrough_leads (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name       TEXT NOT NULL,
   phone           TEXT NOT NULL,
-  email           TEXT,
-  age_group       TEXT,
-  gender          TEXT,
-  preferred_date  DATE,
-  preferred_time  TEXT,
-  interested_plan TEXT,
-  fitness_goal    TEXT,
-  heard_from      TEXT,
-  message         TEXT,
-  consent         BOOLEAN NOT NULL DEFAULT false,
+  preferred_date  DATE NOT NULL,
+  preferred_time  TEXT NOT NULL
+                  CHECK (preferred_time IN ('10:00 AM – 1:00 PM', '2:00 PM – 6:00 PM')),
+  consent         BOOLEAN NOT NULL DEFAULT true,
   status          TEXT NOT NULL DEFAULT 'NEW'
                   CHECK (status IN ('NEW', 'CONTACTED', 'COMPLETED', 'NOT_INTERESTED')),
   staff_notes     TEXT,
