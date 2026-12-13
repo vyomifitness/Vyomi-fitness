@@ -45,6 +45,9 @@ export const site = {
 
   email: 'vyomifitness@gmail.com',
 
+  /** Public website, as printed on letters (no protocol). */
+  website: 'www.vyomifitness.in',
+
   /** Full profile URL. */
   instagramUrl: 'https://www.instagram.com/vyomi_fitness/',
 

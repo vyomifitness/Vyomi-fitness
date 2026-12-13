@@ -7,6 +7,7 @@ import { RECEIPT_LOGO_JPEG } from '@/lib/receiptLogo';
 
 const DEFAULT_API_VERSION = 'v24.0';
 const DEFAULT_TEMPLATE_NAME = 'vyomi_payment_receipt_pdf';
+const DEFAULT_OFFER_TEMPLATE_NAME = 'vyomi_offer_letter';
 
 /** In-process lock + cache to prevent duplicate sends during concurrent webhook & verify calls. */
 const inflightReceipts = new Map<string, Promise<WhatsAppReceiptResult>>();
@@ -189,6 +190,87 @@ export async function sendWhatsAppReceiptTemplate(params: {
             { type: 'text', text: params.amount },
             { type: 'text', text: params.planName },
             { type: 'text', text: params.receiptOrMembershipId },
+          ],
+        },
+      ],
+    },
+  };
+
+  const response = await fetch(`https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  const messageId = data?.messages?.[0]?.id;
+
+  if (!response.ok || !messageId) {
+    const errMsg = data?.error?.message || `Template send failed (HTTP ${response.status})`;
+    throw new Error(errMsg);
+  }
+
+  return { messageId: String(messageId) };
+}
+
+/**
+ * Meta template parameters cannot contain newlines, tabs, or 4+ consecutive spaces.
+ */
+function cleanTemplateText(value: string): string {
+  return String(value ?? '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/ {4,}/g, '   ')
+    .trim();
+}
+
+/**
+ * Sends the `vyomi_offer_letter` WhatsApp template message with a PDF DOCUMENT header
+ * and 3 body parameters: {{1}} employee name, {{2}} designation, {{3}} date of joining.
+ */
+export async function sendWhatsAppOfferLetterTemplate(params: {
+  to: string;
+  mediaId: string;
+  filename: string;
+  candidateName: string;
+  designation: string;
+  dateOfJoining: string;
+}): Promise<{ messageId: string }> {
+  const { accessToken, phoneNumberId, apiVersion, configured } = getWhatsAppConfig();
+  if (!configured) {
+    throw new Error('Missing WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID');
+  }
+  const templateName = process.env.WHATSAPP_OFFER_TEMPLATE?.trim() || DEFAULT_OFFER_TEMPLATE_NAME;
+
+  const payload = {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to: params.to,
+    type: 'template',
+    template: {
+      name: templateName,
+      language: { code: 'en' },
+      components: [
+        {
+          type: 'header',
+          parameters: [
+            {
+              type: 'document',
+              document: {
+                id: params.mediaId,
+                filename: params.filename,
+              },
+            },
+          ],
+        },
+        {
+          type: 'body',
+          parameters: [
+            { type: 'text', text: cleanTemplateText(params.candidateName) },
+            { type: 'text', text: cleanTemplateText(params.designation) },
+            { type: 'text', text: cleanTemplateText(params.dateOfJoining) },
           ],
         },
       ],

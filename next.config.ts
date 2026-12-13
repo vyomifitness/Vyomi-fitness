@@ -5,7 +5,16 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  serverExternalPackages: ['jspdf', 'nodemailer'],
+  serverExternalPackages: ['jspdf', 'nodemailer', 'puppeteer-core', '@sparticuz/chromium'],
+  // Offer letters read the HTML template + logo from disk and launch Chromium:
+  // make sure Vercel ships those files with the offer-letter functions.
+  outputFileTracingIncludes: {
+    '/api/v1/admin/offer-letters/**': [
+      './templates/offer-letter/**',
+      './public/img/vyomi-brand-logo.png',
+      './node_modules/@sparticuz/chromium/bin/**',
+    ],
+  },
   // Short link printed in the VR walkthrough QR code → standalone form in /public
   async rewrites() {
     return [{ source: '/vr', destination: '/vr-walkthrough.html' }];
