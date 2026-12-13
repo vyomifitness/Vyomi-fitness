@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { site, addressLine } from '@/config/site';
 import { supabaseAdmin } from './supabase';
+import { normalizeWhatsAppPhone } from './whatsapp';
 
 /**
  * Offer of Employment letters: form validation, filling the one-page template
@@ -40,6 +41,10 @@ export interface OfferLetterRecord extends OfferLetterInput {
   offerDate: string;
   status: OfferStatus;
   error: string | null;
+  messageId: string | null;
+  emailSentAt: string | null;
+  whatsappSentAt: string | null;
+  whatsappMessageId: string | null;
   sendAttempts: number;
   sentAt: string | null;
   createdBy: string | null;
@@ -62,14 +67,6 @@ const TEXT_LIMITS: Record<string, [string, number]> = {
 };
 
 const clean = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
-
-/** Indian mobile → +91XXXXXXXXXX, or null when it is not a valid number. */
-export function normalizeIndianPhone(raw: unknown): string | null {
-  let d = String(raw ?? '').replace(/\D/g, '');
-  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
-  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
-  return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
-}
 
 /**
  * Checks the form. `partial` (used by the live preview) skips "required" errors
@@ -95,9 +92,9 @@ export function parseOfferInput(
   }
 
   const phoneRaw = clean(body.phone);
-  const phone = normalizeIndianPhone(phoneRaw);
+  const phone = normalizeWhatsAppPhone(phoneRaw);
   if (!partial && !phone) {
-    return { ok: false, field: 'phone', message: 'Enter a valid 10-digit Indian mobile number.' };
+    return { ok: false, field: 'phone', message: 'Enter a valid WhatsApp number (10-digit Indian mobile or with country code).' };
   }
 
   const salaryRaw = clean(body.monthlySalary).replace(/[,₹\s]/g, '');
@@ -228,17 +225,32 @@ export function renderOfferLetterHtml(
   };
   const raw: Record<string, string> = { logoSrc, signatureBlock };
 
-  return loadTemplate().replace(/\{\{(\w+)\}\}/g, (whole, key: string) => {
+  const rendered = loadTemplate().replace(/\{\{(\w+)\}\}/g, (whole, key: string) => {
     if (key in raw) return raw[key];
     if (key in escaped) return escapeHtml(escaped[key]);
-    return whole;
+    throw new Error(`Unknown placeholder in offer letter template: ${whole}`);
   });
+
+  if (rendered.includes('{{')) {
+    throw new Error('Offer letter template contains unfilled "{{" placeholder(s).');
+  }
+
+  return rendered;
 }
 
 /** "Rahul Kumar" → "Offer-Letter_VFC-HR-2026-001_Rahul-Kumar.pdf" */
 export function pdfFileName(offerRef: string, name: string): string {
   const slug = (s: string) => s.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   return `Offer-Letter_${slug(offerRef)}${name ? `_${slug(name)}` : ''}.pdf`;
+}
+
+/** "Rahul Kumar" → "Offer Letter - Rahul Kumar.pdf" */
+export function whatsAppOfferFileName(name: string): string {
+  const safe = String(name || '')
+    .replace(/[\\/:*?"<>|\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return `Offer Letter - ${safe || 'Candidate'}.pdf`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -291,6 +303,10 @@ export function mapOfferRow(r: Row): OfferLetterRecord {
     signatoryName: String(r.signatory_name),
     status: r.status === 'SENT' ? 'SENT' : 'FAILED',
     error: (r.error as string) ?? null,
+    messageId: (r.message_id as string) ?? null,
+    emailSentAt: (r.email_sent_at as string) ?? null,
+    whatsappSentAt: (r.whatsapp_sent_at as string) ?? null,
+    whatsappMessageId: (r.whatsapp_message_id as string) ?? null,
     sendAttempts: Number(r.send_attempts) || 0,
     sentAt: (r.sent_at as string) ?? null,
     createdBy: (r.created_by as string) ?? null,

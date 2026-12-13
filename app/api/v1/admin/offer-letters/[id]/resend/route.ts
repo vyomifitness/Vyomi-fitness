@@ -8,7 +8,7 @@ import { deliverOffer } from '@/lib/offerLetterSend';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-/** Sends a failed offer again, with its original reference and date. */
+/** Sends a failed offer again (retrying only unsent channels), with its original reference and date. */
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getAdminSession(MANAGEMENT_ROLES);
   if (!session) return NextResponse.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401 });
@@ -31,7 +31,15 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     action: offer.status === 'SENT' ? 'OFFER_LETTER_RESENT' : 'OFFER_LETTER_FAILED',
     entityType: 'offer_letter',
     entityId: offer.id,
-    details: { offerRef: offer.offerRef, candidate: offer.candidateName, email: offer.email, error: offer.error },
+    details: {
+      offerRef: offer.offerRef,
+      candidate: offer.candidateName,
+      email: offer.email,
+      phone: offer.phone,
+      emailSent: Boolean(offer.emailSentAt),
+      whatsappSent: Boolean(offer.whatsappSentAt),
+      error: offer.error,
+    },
   });
   return NextResponse.json({ offer }, { status: offer.status === 'SENT' ? 200 : 502 });
 }

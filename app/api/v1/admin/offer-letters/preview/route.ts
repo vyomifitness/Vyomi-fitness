@@ -17,6 +17,11 @@ export async function POST(req: Request) {
   const offerRef = typeof body.offerRef === 'string' ? body.offerRef.slice(0, 40) : '';
   const offerDate = typeof body.offerDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.offerDate) ? body.offerDate : todayIst();
 
-  const html = renderOfferLetterHtml(parsed.value, { offerRef, offerDate }, { logoSrc: LOGO_PUBLIC_URL });
-  return new NextResponse(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  try {
+    const html = renderOfferLetterHtml(parsed.value, { offerRef, offerDate }, { logoSrc: LOGO_PUBLIC_URL });
+    return new NextResponse(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Could not render preview.';
+    return NextResponse.json({ error: { code: 'TEMPLATE_ERROR', message } }, { status: 400 });
+  }
 }

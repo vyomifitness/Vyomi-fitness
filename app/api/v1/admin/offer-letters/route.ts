@@ -56,7 +56,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ items: (data || []).map(mapOfferRow), offerDate, nextRef, signatoryDefault: session.name });
 }
 
-/** Saves a new offer with the next reference, then emails the PDF. */
+/** Saves a new offer with the next reference, then sends the PDF via email and WhatsApp. */
 export async function POST(req: Request) {
   const session = await getAdminSession(MANAGEMENT_ROLES);
   if (!session) return unauthorized();
@@ -102,7 +102,15 @@ export async function POST(req: Request) {
     action: offer.status === 'SENT' ? 'OFFER_LETTER_SENT' : 'OFFER_LETTER_FAILED',
     entityType: 'offer_letter',
     entityId: offer.id,
-    details: { offerRef: offer.offerRef, candidate: offer.candidateName, email: offer.email, error: offer.error },
+    details: {
+      offerRef: offer.offerRef,
+      candidate: offer.candidateName,
+      email: offer.email,
+      phone: offer.phone,
+      emailSent: Boolean(offer.emailSentAt),
+      whatsappSent: Boolean(offer.whatsappSentAt),
+      error: offer.error,
+    },
   });
 
   return NextResponse.json({ offer }, { status: offer.status === 'SENT' ? 201 : 502 });

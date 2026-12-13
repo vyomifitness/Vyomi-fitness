@@ -18,6 +18,9 @@ interface Offer {
   dateOfJoining: string;
   status: OfferStatus;
   error: string | null;
+  emailSentAt: string | null;
+  whatsappSentAt: string | null;
+  whatsappMessageId: string | null;
   sendAttempts: number;
   sentAt: string | null;
   createdBy: string | null;
@@ -65,7 +68,7 @@ const FIELDS: Array<{
 }> = [
   { key: 'candidateName', label: 'Employee name', placeholder: 'Full name as on ID', wide: true },
   { key: 'email', label: 'Email', type: 'email', placeholder: 'name@gmail.com', inputMode: 'email' },
-  { key: 'phone', label: 'Phone', type: 'tel', placeholder: '98765 43210', inputMode: 'tel' },
+  { key: 'phone', label: 'WhatsApp number', type: 'tel', placeholder: '98765 43210', inputMode: 'tel' },
   { key: 'designation', label: 'Designation', placeholder: 'Personal Trainer', list: 'offer-designations' },
   { key: 'department', label: 'Department', placeholder: 'Training', list: 'offer-departments' },
   { key: 'monthlySalary', label: 'Monthly salary (₹)', placeholder: '25000', inputMode: 'numeric' },
@@ -104,6 +107,18 @@ function istDateTime(iso: string | null): string {
 }
 
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+/** Matches lib/whatsapp.ts normalization (10 digits → 91XXXXXXXXXX). */
+function normalizeWhatsAppClient(raw: string): string | null {
+  const digits = String(raw || '')
+    .replace(/[^\d]/g, '')
+    .replace(/^0+/, '');
+  if (!digits) return null;
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith('91')) return digits;
+  if (digits.length >= 11 && digits.length <= 15) return digits;
+  return null;
+}
 
 /** Saves a PDF response as a file. Returns an error message, or null. */
 async function savePdf(res: Response, fallbackName: string): Promise<string | null> {
@@ -277,7 +292,8 @@ export default function OfferLettersClient() {
   };
 
   const send = async () => {
-    if (!window.confirm(`Email this offer letter to ${form.email || 'the employee'}?`)) return;
+    const waNumber = normalizeWhatsAppClient(form.phone) || form.phone.trim() || 'the number';
+    if (!window.confirm(`Send to ${form.email.trim() || 'the employee'} and WhatsApp ${waNumber}?`)) return;
     setSending(true);
     try {
       const res = await fetch('/api/v1/admin/offer-letters', {
@@ -299,8 +315,8 @@ export default function OfferLettersClient() {
       setFieldError(null);
       setToast(
         offer.status === 'SENT'
-          ? { msg: `Offer ${offer.offerRef} sent to ${offer.email}.`, tone: 'ok' }
-          : { msg: `Offer ${offer.offerRef} saved but not sent: ${offer.error}. You can resend it below.`, tone: 'error' }
+          ? { msg: `Offer ${offer.offerRef} sent to ${offer.email} and WhatsApp ${offer.phone}.`, tone: 'ok' }
+          : { msg: `Offer ${offer.offerRef} saved (${offer.error}). Use Resend below.`, tone: 'error' }
       );
       load(true);
     } catch {
@@ -317,8 +333,11 @@ export default function OfferLettersClient() {
       const res = await fetch(`/api/v1/admin/offer-letters/${o.id}/resend`, { method: 'POST' });
       const data = await res.json().catch(() => ({}));
       const offer: Offer | undefined = data?.offer;
-      if (offer?.status === 'SENT') setToast({ msg: `Offer ${offer.offerRef} sent to ${offer.email}.`, tone: 'ok' });
-      else setToast({ msg: offer?.error || data?.error?.message || 'Could not resend the offer.', tone: 'error' });
+      if (offer?.status === 'SENT') {
+        setToast({ msg: `Offer ${offer.offerRef} sent to ${offer.email} and WhatsApp ${offer.phone}.`, tone: 'ok' });
+      } else {
+        setToast({ msg: offer?.error || data?.error?.message || 'Could not resend the offer.', tone: 'error' });
+      }
       load(true);
     } catch {
       setToast({ msg: 'Could not resend. Check the connection.', tone: 'error' });
@@ -346,7 +365,7 @@ export default function OfferLettersClient() {
     <div className="space-y-6">
       <PageHeader
         title="Offer Letters"
-        subtitle="Fill in the details, check the letter on the right, then email it as a PDF. Sir is BCC'd on every offer."
+        subtitle="Fill in the details, check the letter on the right, then send it as a PDF via Email and WhatsApp. Sir is BCC'd on every email."
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] items-start">
@@ -428,7 +447,7 @@ export default function OfferLettersClient() {
             </button>
           </div>
           <p className="text-[11px] text-[#94A3B8]">
-            Download PDF does not save anything. Send saves the offer with the next reference and emails the PDF.
+            Download PDF does not save anything. Send saves the offer with the next reference and sends the PDF via Email and WhatsApp.
           </p>
         </form>
 
@@ -467,12 +486,16 @@ export default function OfferLettersClient() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EEF1F6]">
-                  {items.map((o) => (
+                  {items.map((o) => {
+                    const emailOk = Boolean(o.emailSentAt);
+                    const waOk = Boolean(o.whatsappSentAt);
+                    return (
                     <tr key={o.id} className="hover:bg-[#FBFCFE] align-top">
                       <td className="px-4 py-3 whitespace-nowrap tabular-nums text-[#0F172A]">{o.offerRef}</td>
                       <td className="px-4 py-3 max-w-[14rem]">
                         <p className="font-medium text-[#0F172A] truncate" title={o.candidateName}>{o.candidateName}</p>
                         <p className="text-xs text-[#64748B] truncate" title={o.email}>{o.email}</p>
+                        <p className="text-[11px] text-[#94A3B8] tabular-nums truncate" title={o.phone}>{o.phone}</p>
                       </td>
                       <td className="px-4 py-3 text-[#475569]">
                         <p className="whitespace-nowrap">{o.designation}</p>
@@ -480,15 +503,37 @@ export default function OfferLettersClient() {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap tabular-nums text-[#475569]">{rupees(o.monthlySalary)}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-[#475569]">{letterDate(o.dateOfJoining)}</td>
-                      <td className="px-4 py-3 max-w-[16rem]">
-                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${STATUS_META[o.status].cls}`}>
-                          {STATUS_META[o.status].label}
-                        </span>
+                      <td className="px-4 py-3 max-w-[18rem]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${STATUS_META[o.status].cls}`}>
+                            {STATUS_META[o.status].label}
+                          </span>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${
+                              emailOk
+                                ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                                : 'bg-red-50 text-red-700 ring-red-200'
+                            }`}
+                            title={emailOk ? `Email sent (${istDateTime(o.emailSentAt)})` : 'Email not sent'}
+                          >
+                            Email {emailOk ? '✓' : '✗'}
+                          </span>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${
+                              waOk
+                                ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                                : 'bg-red-50 text-red-700 ring-red-200'
+                            }`}
+                            title={waOk ? `WhatsApp sent (${istDateTime(o.whatsappSentAt)})` : 'WhatsApp not sent'}
+                          >
+                            WhatsApp {waOk ? '✓' : '✗'}
+                          </span>
+                        </div>
                         {o.status === 'FAILED' && o.error && (
-                          <p className="text-[11px] text-red-700 mt-1 line-clamp-2" title={o.error}>{o.error}</p>
+                          <p className="text-[11px] text-red-700 mt-1.5 line-clamp-2" title={o.error}>{o.error}</p>
                         )}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-[#475569]">{istDateTime(o.sentAt || o.createdAt)}</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-[#475569]">{istDateTime(o.sentAt || o.emailSentAt || o.whatsappSentAt || o.createdAt)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-2">
                           <button
@@ -512,7 +557,8 @@ export default function OfferLettersClient() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
