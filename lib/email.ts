@@ -411,13 +411,17 @@ export async function sendOfferLetterEmail(params: {
   pdf: Buffer;
   fileName: string;
 }): Promise<EmailSendResult> {
-  const user = (process.env.OFFER_GMAIL_USER || '').trim();
-  const pass = (process.env.OFFER_GMAIL_APP_PASS || '').replace(/\s+/g, '');
+  // Sir's own Gmail when set; otherwise the club's Gmail that already sends receipts.
+  const offerUser = (process.env.OFFER_GMAIL_USER || '').trim();
+  const offerPass = (process.env.OFFER_GMAIL_APP_PASS || '').replace(/\s+/g, '');
+  const useOffer = Boolean(offerUser && offerPass);
+  const user = useOffer ? offerUser : (process.env.GMAIL_USER || '').trim();
+  const pass = useOffer ? offerPass : (process.env.GMAIL_APP_PASS || '').replace(/\s+/g, '');
   if (!user || !pass) {
     return {
       sent: false,
       provider: 'GMAIL_SMTP',
-      error: 'Offer email is not set up: add OFFER_GMAIL_USER and OFFER_GMAIL_APP_PASS.',
+      error: 'Offer email is not set up: add OFFER_GMAIL_USER and OFFER_GMAIL_APP_PASS (or GMAIL_USER and GMAIL_APP_PASS).',
     };
   }
 
