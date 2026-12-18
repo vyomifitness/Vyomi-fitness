@@ -44,7 +44,7 @@ export const site = {
   phone: '+91 99481 70333',
 
   /** Number on the Google Business Profile (used only in the page's structured data). */
-  googleBusinessPhone: '+91 99481 60333',
+  googleBusinessPhone: '+91 99481 70333',
 
   email: 'vyomifitness@gmail.com',
 
