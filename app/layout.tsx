@@ -142,7 +142,7 @@ function LocalBusinessSchema() {
             longitude: site.coordinates.lng,
           },
         }),
-        ...(site.phone && { telephone: site.phone }),
+        ...(site.googleBusinessPhone && { telephone: site.googleBusinessPhone }),
         ...(site.email && { email: site.email }),
         ...(site.instagramUrl && { sameAs: [site.instagramUrl] }),
         ...(site.openingHours && {

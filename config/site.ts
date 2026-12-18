@@ -38,10 +38,13 @@ export const site = {
   /* ---------------- Awaiting client confirmation ---------------- */
 
   /** E.164 digits only, no "+" or spaces. Example shape: '919876543210'. */
-  whatsappNumber: '919948160333',
+  whatsappNumber: '919948170333',
 
   /** Display + tel: link. */
-  phone: '+91 99481 60333',
+  phone: '+91 99481 70333',
+
+  /** Number on the Google Business Profile (used only in the page's structured data). */
+  googleBusinessPhone: '+91 99481 60333',
 
   email: 'vyomifitness@gmail.com',
 

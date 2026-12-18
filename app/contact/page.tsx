@@ -8,14 +8,14 @@ import { site, whatsappLink, directionsLink } from '@/config/site';
 export const metadata: Metadata = {
   title: 'Contact Concierge Desk',
   description:
-    'Connect with Vyomi Fitness Club concierge in Vijayawada. Official WhatsApp desk, direct phone line (+91 99481 60333), location address, and membership support.',
+    'Connect with Vyomi Fitness Club concierge in Vijayawada. Official WhatsApp desk, direct phone line (+91 99481 70333), location address, and membership support.',
   alternates: {
     canonical: 'https://www.vyomifitness.in/contact',
   },
   openGraph: {
     title: 'Contact Concierge Desk · Vyomi Fitness Club',
     description:
-      'Connect with Vyomi Fitness Club concierge in Vijayawada. Official WhatsApp desk, direct phone line (+91 99481 60333), location address, and membership support.',
+      'Connect with Vyomi Fitness Club concierge in Vijayawada. Official WhatsApp desk, direct phone line (+91 99481 70333), location address, and membership support.',
     url: 'https://www.vyomifitness.in/contact',
   },
 };
